@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankita, Will You Marry Me?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #ffdee9, #b5fffc);
+      color: #2c2c2c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.97);
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      border-radius: 18px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+      animation: fadeIn 1.5s ease;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      color: #c2185b;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      font-weight: normal;
+      margin-bottom: 20px;
+    }
+
+    p {
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .heart {
+      font-size: 2.5rem;
+      margin: 16px 0;
+      animation: beat 1.2s infinite;
+    }
+
+    .buttons {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    button {
+      font-size: 1.05rem;
+      padding: 14px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+    }
+
+    .yes {
+      background: #c2185b;
+      color: #fff;
+    }
+
+    .yes:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 18px rgba(194,24,91,0.4);
+    }
+
+    .no {
+      background: #e0e0e0;
+      color: #444;
+    }
+
+    footer {
+      margin-top: 22px;
+      font-size: 0.85rem;
+      color: #777;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* Larger screens */
+    @media (min-width: 768px) {
+      .card {
+        max-width: 600px;
+        padding: 36px;
+      }
+
+      h1 {
+        font-size: 2.6rem;
+      }
+
+      p {
+        font-size: 1.1rem;
+      }
+
+      .buttons {
+        flex-direction: row;
+      }
+
+      button {
+        width: auto;
+        padding: 12px 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Ankita</h1>
+    <h2>This is my heart, written for you.</h2>
+
+    <p>
+      Somewhere between simple conversations and quiet smiles,
+      you became my favorite feeling.
+      With you, even ordinary days feel special.
+    </p>
+
+    <p>
+      I don’t know everything about the future,
+      but I know I want to face it — hand in hand, with you.
+    </p>
+
+    <div class="heart">❤</div>
+
+    <p style="font-size: 1.2rem; font-weight: bold;">
+      Ankita, will you marry me?
+    </p>
+
+    <div class="buttons">
+      <button class="yes" onclick="celebrate()">Yes</button>
+      <button class="no" onclick="alert('Take your time. My love for you isn\'t going anywhere.')">Let me think</button>
+    </div>
+
+    <canvas id="celebration"></canvas>
+
+    <script>
+      const canvas = document.getElementById('celebration');
+      const ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      canvas.style.position = 'fixed';
+      canvas.style.top = 0;
+      canvas.style.left = 0;
+      canvas.style.zIndex = 9999;
+      canvas.style.pointerEvents = 'none';
+      canvas.style.display = 'none';
+
+      let particles = [];
+      let animationRunning = false;
+
+      function celebrate() {
+        alert('You just made me the happiest person alive ❤');
+        canvas.style.display = 'block';
+        particles = [];
+        for (let i = 0; i < 220; i++) {
+          particles.push(createParticle());
+        }
+        if (!animationRunning) animate();
+      }
+
+      function createParticle() {
+        const isHeart = Math.random() > 0.5;
+        return {
+          x: Math.random() * canvas.width,
+          y: canvas.height + Math.random() * 200,
+          size: Math.random() * 16 + 8,
+          speedY: Math.random() * 3 + 2,
+          speedX: (Math.random() - 0.5) * 2,
+          rotation: Math.random() * Math.PI,
+          type: isHeart ? 'heart' : 'spark',
+          color: isHeart ? '#ff4d6d' : `hsl(${Math.random() * 360}, 100%, 60%)`,
+          life: 200
+        };
+      }
+
+      function drawHeart(x, y, size, rotation, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.scale(size / 32, size / 32);
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.bezierCurveTo(-15, -30, -40, -5, 0, 30);
+        ctx.bezierCurveTo(40, -5, 15, -30, 0, -10);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        animationRunning = true;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p, index) => {
+          p.y -= p.speedY;
+          p.x += p.speedX;
+          p.rotation += 0.02;
+          p.life--;
+
+          if (p.type === 'heart') {
+            drawHeart(p.x, p.y, p.size, p.rotation, p.color);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size / 4, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+          }
+
+          if (p.life <= 0) particles.splice(index, 1);
+        });
+
+        if (particles.length > 0) {
+          requestAnimationFrame(animate);
+        } else {
+          canvas.style.display = 'none';
+          animationRunning = false;
+        }
+      }
+    </script>
+
+    <footer>
+      Made with love — just for you.
+    </footer>
+  </div>
+</body>
+</html>
